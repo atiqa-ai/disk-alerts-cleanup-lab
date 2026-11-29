@@ -56,7 +56,7 @@ sudo bash scripts/setup.sh nomad
 bash scripts/host/verify-phase2.sh
 ```
 
-Mattermost receiver setup is a separate, explicit operation requiring a private incoming webhook. Never commit the webhook or copy a secret file into this repository. Existing host configuration should be retained unless a change is necessary. See [Setup](docs/SETUP.md) and [Security](docs/SECURITY.md).
+Mattermost receiver setup is a separate, explicit operation requiring a private incoming webhook. Never commit the webhook or copy a secret file into this repository. Existing host configuration should be retained unless a change is necessary. See [Setup](docs/SETUP.md).
 
 ## Validation evidence — 29 Nov 2026
 
