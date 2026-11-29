@@ -75,10 +75,11 @@ These are observations from operator-shared terminal outputs/screenshots, **not 
 
 Three representative screenshots from the lab are shown below. For the full evidence set, including alert-rule health, Docker build history, timestamps, and test limitations, see [Acceptance evidence](docs/EVIDENCE.md).
 
-### 1. Prometheus — infrastructure monitoring
 
-![Prometheus Targets showing CI runner, Nomad client, Nomad and Prometheus UP](![Uploading promethous .png…](<img width="1821" height="992" alt="promethous " src="https://github.com/user-attachments/assets/dc60316f-503a-495b-bcab-938a1d5cfccf" />
-)
+## 1. Prometheus — Infrastructure Monitoring
+
+![Prometheus Targets showing CI Runner, Nomad Client, Nomad and Prometheus UP](https://github.com/user-attachments/assets/dc60316f-503a-495b-bcab-938a1d5cfccf)
+
 
 
 *All four monitored targets were UP at the time of capture.*
@@ -89,10 +90,9 @@ Three representative screenshots from the lab are shown below. For the full evid
 
 *VM2 disk-warning and forecast alerts reached Mattermost with FIRING and RESOLVED notifications. This verifies delivery, not prediction accuracy.*
 
-### 3. GitHub Actions — CI protection workflow
+### 3. GitHub Actions — CI Protection Workflow
 
-![Successful GitHub Actions real CI guard test workflow](<img width="1828" height="865" alt="GitHub Actions — Successful CI Pipeline" src="https://github.com/user-attachments/assets/27e0fedd-525e-447c-8629-a11dfe726d41" />
-)
+![Successful GitHub Actions Real CI Guard Test](https://github.com/user-attachments/assets/27e0fedd-525e-447c-8629-a11dfe726d41)
 
 *The dedicated guard-test workflow succeeded. Separate VM1 terminal evidence confirmed that cleanup skipped while a real `Runner.Worker` was active.*
 
