@@ -71,6 +71,28 @@ Mattermost receiver setup is a separate, explicit operation requiring a private 
 
 These are observations from operator-shared terminal outputs/screenshots, **not direct remote verification by this package**. See [Test matrix](docs/TESTING.md) and [Evidence](docs/EVIDENCE.md).
 
+## Visual evidence
+
+Three representative screenshots from the lab are shown below. For the full evidence set, including alert-rule health, Docker build history, timestamps, and test limitations, see [Acceptance evidence](docs/EVIDENCE.md).
+
+### 1. Prometheus — infrastructure monitoring
+
+![Prometheus Targets showing CI runner, Nomad client, Nomad and Prometheus UP](docs/evidence/01-prometheus-targets.png)
+
+*All four monitored targets were UP at the time of capture.*
+
+### 2. Mattermost — real disk alerts and recovery
+
+![Mattermost showing real VM2 disk usage and 24-hour prediction alerts firing and resolving](docs/evidence/mattermost-alerts.png)
+
+*VM2 disk-warning and forecast alerts reached Mattermost with FIRING and RESOLVED notifications. This verifies delivery, not prediction accuracy.*
+
+### 3. GitHub Actions — CI protection workflow
+
+![Successful GitHub Actions real CI guard test workflow](docs/evidence/04-github-actions-ci-guard-success.png)
+
+*The dedicated guard-test workflow succeeded. Separate VM1 terminal evidence confirmed that cleanup skipped while a real `Runner.Worker` was active.*
+
 ## Project files
 
 | Path | Contents |
@@ -85,5 +107,8 @@ These are observations from operator-shared terminal outputs/screenshots, **not 
 | `.github/workflows/` | Docker build, live CI guard, repository checks |
 | `docs/` | Architecture, requirements, setup, operations, safety and evidence |
 
+## Operational limitations
+
+This is a **lab-scale safety mechanism**, not a production-safe garbage collector. Cleanup may reclaim **zero** bytes. Active-workload checks are conservative but not atomic with pruning. Forecasting is linear extrapolation, **not** a reliable guarantee of 24-hour advance notice; rapid disk-filling tests caused transient forecast alerts. The self-hosted runner must only execute trusted workflows. The bundled Dockerfile is a **minimal CI build fixture**, not a recovered copy of the original repository Dockerfile.
 
 For deployment, troubleshooting, rollback and GitHub publishing, see [Setup](docs/SETUP.md), [Runbook](docs/RUNBOOK.md) and [Publishing](docs/PUBLISHING.md).
