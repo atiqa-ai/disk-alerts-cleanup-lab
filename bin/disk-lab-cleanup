@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+# Lab-only cleanup: never removes Docker volumes, containers, networks, runner workspaces,
+# or Nomad allocations. All destructive operations are guarded by disk usage + idleness.
+MODE="${1:---dry-run}"
+CONFIG="${DISK_LAB_CONFIG:-/etc/disk-lab/cleanup.conf}"
+
+if [[ "$MODE" != "--dry-run" && "$MODE" != "--apply" ]]; then
+  echo "Usage: $0 [--dry-run|--apply]" >&2
+  exit 2
+fi
+if [[ "$MODE" == "--apply" && "$EUID" -ne 0 ]]; then
+  echo "ERROR: --apply requires root" >&2
+  exit 1
+fi
+if [[ ! -r "$CONFIG" ]]; then
+  echo "ERROR: missing configuration: $CONFIG" >&2
+  exit 1
+fi
+# cleanup.conf is installed root-owned. Do not source configuration from untrusted users.
+# shellcheck source=/dev/null
+source "$CONFIG"
+: "${ROLE:?ROLE must be ci or nomad}"
+: "${THRESHOLD:?THRESHOLD missing}"
+: "${RETENTION:?RETENTION missing}"
+: "${JOURNAL_KEEP:?JOURNAL_KEEP missing}"
+[[ "$ROLE" == ci || "$ROLE" == nomad ]] || { echo "Invalid ROLE" >&2; exit 1; }
+[[ "$THRESHOLD" =~ ^[0-9]+$ ]] && (( THRESHOLD >= 1 && THRESHOLD <= 99 )) || { echo "Invalid THRESHOLD" >&2; exit 1; }
+[[ "$RETENTION" =~ ^[1-9][0-9]*h$ ]] || { echo "Invalid RETENTION" >&2; exit 1; }
+[[ "$JOURNAL_KEEP" =~ ^[1-9][0-9]*d$ ]] || { echo "Invalid JOURNAL_KEEP" >&2; exit 1; }
+
+usage=$(df -P / | awk 'NR==2 { gsub(/%/, "", $5); print $5 }')
+[[ "$usage" =~ ^[0-9]+$ ]] || { echo "Unable to read root disk usage" >&2; exit 1; }
+printf 'Timestamp: %s\nRole: %s\nRoot usage: %s%%\nThreshold: %s%%\n' "$(date -Is)" "$ROLE" "$usage" "$THRESHOLD"
+
+if [[ "$MODE" == "--dry-run" ]]; then
+  echo 'DRY RUN ONLY: No data will be removed.'
+  docker system df
+  journalctl --disk-usage
+  if (( usage < THRESHOLD )); then
+    echo 'Would skip: disk usage below threshold.'
+  else
+    echo 'Would check active workloads and only then prune eligible cache, dangling images, and archived journals.'
+  fi
+  echo "Retention: Docker >=${RETENTION} old; journals >${JOURNAL_KEEP} old."
+  exit 0
+fi
+
+# Prevent overlapping manual and scheduled invocations.
+exec 9>/run/lock/disk-lab-cleanup.lock
+if ! flock -n 9; then
+  echo 'Another cleanup is running; skipped.'
+  exit 0
+fi
+
+if (( usage < THRESHOLD )); then
+  echo 'Below threshold. Cleanup skipped.'
+  exit 0
+fi
+
+# Verify engine availability before touching any objects; fail closed on Docker errors.
+docker info >/dev/null
+
+if [[ "$ROLE" == ci ]]; then
+  # Guard jobs currently being executed by GitHub Actions Runner.Worker.
+  if pgrep -f '(^|/)Runner\.Worker([[:space:]]|$)' >/dev/null; then
+    echo 'Active GitHub Actions worker found. Cleanup skipped.'
+    exit 0
+  fi
+else
+  # Nomad can launch Docker tasks. Skip the entire pass if any Docker container is
+  # currently running. This is intentionally conservative: no Nomad alloc API calls,
+  # no deletion of /opt/nomad/data, and no touching running images or volumes.
+  if [[ "$(systemctl is-active nomad)" != active ]]; then
+    echo 'Nomad service is not active. Cleanup skipped to avoid unknown client state.'
+    exit 0
+  fi
+  running_containers=$(docker ps --quiet)
+  if [[ -n "$running_containers" ]]; then
+    echo 'Running Docker container(s) detected on Nomad client. Cleanup skipped.'
+    exit 0
+  fi
+  # Do not prune while Nomad has any allocated job directory, including stopped
+  # or non-Docker allocations; require explicit operator review to clear them.
+  # We never delete allocations (or their directory).
+  ALLOC_DIR='/opt/nomad/data/alloc'
+  # Test-only override allowed only with an explicit temporary config and never from the timer.
+  if [[ "$CONFIG" != /etc/disk-lab/cleanup.conf && -n "${DISK_LAB_TEST_ALLOC_DIR:-}" ]]; then
+    ALLOC_DIR="$DISK_LAB_TEST_ALLOC_DIR"
+  fi
+  if [[ ! -d "$ALLOC_DIR" ]]; then
+    echo 'Nomad allocation directory missing. Cleanup skipped.'
+    exit 0
+  fi
+  if [[ -n "$(find "$ALLOC_DIR" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
+    echo 'Nomad allocation directory not empty. Cleanup skipped.'
+    exit 0
+  fi
+fi
+# Do not perform Docker pruning when unrelated containers are running either.
+# (This applies to both VM roles, and may defer cleanup conservatively.)
+if [[ -n "$(docker ps --quiet)" ]]; then
+  echo 'Running Docker container(s) detected. Cleanup skipped.'
+  exit 0
+fi
+
+before_kb=$(df -Pk / | awk 'NR==2 {print $4}')
+echo 'Starting guarded cleanup.'
+# Docker's default image prune removes dangling images only: deliberately no --all.
+docker builder prune --force --filter "until=$RETENTION"
+docker image prune --force --filter "until=$RETENTION"
+# Vacuum acts on archived journals; active journal files are not deleted.
+journalctl --vacuum-time="$JOURNAL_KEEP"
+after_kb=$(df -Pk / | awk 'NR==2 {print $4}')
+printf 'Available disk before: %s KiB; after: %s KiB; change: %s KiB\n' \
+  "$before_kb" "$after_kb" "$((after_kb - before_kb))"
+df -h /
+echo 'Guarded cleanup completed. No Docker volumes, containers, or Nomad allocs were targeted.'

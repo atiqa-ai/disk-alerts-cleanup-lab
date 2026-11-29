@@ -1,0 +1,9 @@
+# REFERENCE ONLY — do not replace the running prometheus.yml with this fragment.
+# Keep existing prometheus, nomad, and disk-lab-nodes scrape jobs unchanged.
+rule_files:
+  - /local/disk-lab-alerts.yml
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['127.0.0.1:9093']
+      api_version: v2

@@ -1,0 +1,41 @@
+# Root ext4 filesystems of the two VM Node Exporter targets.
+# The prediction uses a 6-hour history and is not a guarantee of advance notice.
+groups:
+  - name: disk-lab-alerts
+    rules:
+      - alert: DiskUsageWarning
+        expr: |
+          100 * (
+            1 - node_filesystem_avail_bytes{job="disk-lab-nodes",mountpoint="/",fstype="ext4"}
+            / node_filesystem_size_bytes{job="disk-lab-nodes",mountpoint="/",fstype="ext4"}
+          ) >= 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk usage warning on {{ $labels.lab_vm }}"
+          description: "Root filesystem usage is at least 80%."
+      - alert: DiskUsageCritical
+        expr: |
+          100 * (
+            1 - node_filesystem_avail_bytes{job="disk-lab-nodes",mountpoint="/",fstype="ext4"}
+            / node_filesystem_size_bytes{job="disk-lab-nodes",mountpoint="/",fstype="ext4"}
+          ) >= 90
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical disk usage on {{ $labels.lab_vm }}"
+          description: "Root filesystem usage is at least 90%."
+      - alert: DiskFullPredicted24Hours
+        expr: |
+          predict_linear(
+            node_filesystem_avail_bytes{job="disk-lab-nodes",mountpoint="/",fstype="ext4"}[6h],
+            24 * 3600
+          ) < 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Predicted disk exhaustion on {{ $labels.lab_vm }}"
+          description: "Extrapolated free disk space is below zero 24 hours ahead, based on the past six hours."

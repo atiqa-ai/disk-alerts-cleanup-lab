@@ -1,0 +1,11 @@
+[Unit]
+Description=Disk Lab - Safe Age-Filtered Docker and Journal Cleanup
+Wants=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/disk-lab-cleanup --apply
+TimeoutStartSec=15min
+NoNewPrivileges=true

@@ -1,0 +1,11 @@
+[Unit]
+Description=Hourly Disk Lab Root Filesystem Cleanup Check
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+AccuracySec=1min
+Unit=disk-lab-cleanup.service
+
+[Install]
+WantedBy=timers.target
