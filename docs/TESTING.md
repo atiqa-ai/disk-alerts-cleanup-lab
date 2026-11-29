@@ -42,7 +42,7 @@ bash acceptance/host/test-rule-file.sh
 | Physical host | `acceptance/host/nomad-live-guard.sh start|verify|stop` | Creates/stops only dedicated Nomad test job; check node is ready |
 | VM1 | `acceptance/vm1/real-ci-guard-test.sh` | Only while actual GitHub Actions worker active; temporary 50% test config; cleanup must skip |
 | VM1 | `acceptance/vm1/production_threshold.sh ci` | **Writes temporary large file and runs real cleanup**; safety preflight required |
-| VM2 | `acceptance/vm2/live_nomad_guard.sh` | With dedicated real Nomad job running; cleanup must skip |
+| VM2 | `acceptance/vm2/live_nomad_guard.sh` | With dedicated real Nomad job running; |
 | VM2 | `acceptance/vm2/production_threshold.sh nomad --observe-warning` | **Writes temporary large file and runs real cleanup**; require no alloc directories or running Docker containers |
 
 **Do not rerun successful live tests just to generate screenshots.** Use existing recorded logs in `docs/EVIDENCE.md`.
