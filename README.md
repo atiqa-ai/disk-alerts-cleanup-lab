@@ -89,4 +89,5 @@ These are observations from operator-shared terminal outputs/screenshots, **not 
 
 This is a **lab-scale safety mechanism**, not a production-safe garbage collector. Cleanup may reclaim **zero** bytes. Active-workload checks are conservative but not atomic with pruning. Forecasting is linear extrapolation, **not** a reliable guarantee of 24-hour advance notice; rapid disk-filling tests caused transient forecast alerts. The self-hosted runner must only execute trusted workflows. The bundled Dockerfile is a **minimal CI build fixture**, not a recovered copy of the original repository Dockerfile.
 
-For deployment, troubleshooting, rollback and GitHub publishing, see [Setup](docs/SETUP.md), [Runbook](docs/RUNBOOK.md) and [Publishing](docs/PUBLISHING.md).
+For deployment, troubleshooting, rollback and GitHub publishing, see [Setup](docs/SETUP.md), [Runbook](docs/RUNBOOK.md).
+
