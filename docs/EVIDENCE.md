@@ -15,43 +15,54 @@ Source: operator-shared terminal outputs and Mattermost screenshots from the act
 | Recent Alertmanager error-filter check | No matching lines for specified filters after 15:00 UTC on review date; not an exhaustive audit |
 
 
-These images originate from the project's observed Prometheus and GitHub Actions interfaces. 
-Evidence image	What it directly demonstrates
 
-[01-prometheus-targets.png](<img width="1821" height="992" alt="promethous " src="https://github.com/user-attachments/assets/7ed4e279-0849-406a-8965-9ed979e85a3f" />
-)	
-[02-prometheus-rule-health.png](<img width="1821" height="992" alt="prometheus rul health" src="https://github.com/user-attachments/assets/bea77e0a-12f9-4bce-b627-c1f1365bf2bf" />
-)
-	DiskUsageWarning, DiskUsageCritical, and DiskFullPredicted24Hours rules displayed with OK health
-[03-github-actions-workflow-history.png](<img width="1828" height="865" alt="gihub actions run flow" src="https://github.com/user-attachments/assets/08791866-cc38-47dd-b1f7-c1fbfae4aaee" />
-)	GitHub Actions run history with successful guard tests and Docker build run
-[04-github-actions-ci-guard-success.png](<img width="1828" height="865" alt="GitHub Actions — Successful CI Pipeline" src="https://github.com/user-attachments/assets/02532226-9744-434f-b5d4-51ba13403b73" />
-)	Dedicated GitHub Actions real CI guard test #4 completed successfully
-[05-github-actions-docker-build-success.png](<img width="1821" height="992" alt="successful docker build" src="https://github.com/user-attachments/assets/55f4c246-f2e7-4669-9f29-d501434728bc" />
-)	Self-hosted CI Docker build #2 completed successfully; one Node.js 20 deprecation warning is visible
-[mattermost-alerts.png](<img width="1821" height="992" alt="Mattermost " src="https://github.com/user-attachments/assets/bf81e0c2-7cdc-4a6b-b641-54e60492f5e3" />
-)
-	Real VM2 disk warning and forecast alert delivery/resolution in Mattermost
+## Visual Evidence
+
+The following screenshots were captured from the project's Prometheus, GitHub Actions, and Mattermost interfaces during validation on 29 November 2026.
+
+### EV-01 — Prometheus Monitoring Targets
+
+![Prometheus Targets](https://github.com/user-attachments/assets/7ed4e279-0849-406a-8965-9ed979e85a3f)
+
+**Result:** All four monitoring targets were UP: CI Runner, Nomad Client, Nomad, and Prometheus.
+
+### EV-02 — Prometheus Alert Rule Health
+
+![Prometheus Alert Rules](https://github.com/user-attachments/assets/bea77e0a-12f9-4bce-b627-c1f1365bf2bf)
+
+**Result:** DiskUsageWarning, DiskUsageCritical, and DiskFullPredicted24Hours were loaded with OK health.
+
+### EV-03 — GitHub Actions Workflow History
+
+![GitHub Actions History](https://github.com/user-attachments/assets/08791866-cc38-47dd-b1f7-c1fbfae4aaee)
+
+**Result:** Workflow history shows successful CI protection and Docker build runs.
+
+### EV-04 — Real CI Guard Workflow
+
+![Real CI Guard Test](https://github.com/user-attachments/assets/02532226-9744-434f-b5d4-51ba13403b73)
+
+**Result:** Dedicated CI guard workflow #4 completed successfully. The VM1 terminal test separately confirmed that cleanup skipped while a real GitHub Actions worker was active.
+
+### EV-05 — Successful Docker Build
+
+![Successful Docker Build](https://github.com/user-attachments/assets/55f4c246-f2e7-4669-9f29-d501434728bc)
+
+**Result:** The self-hosted GitHub Actions Docker build completed successfully.
+
+### EV-06 — Mattermost Notifications
+
+![Mattermost Disk Alerts](https://github.com/user-attachments/assets/bf81e0c2-7cdc-4a6b-b641-54e60492f5e3)
+
+**Result:** Real disk-warning and 24-hour prediction alerts generated FIRING and RESOLVED notifications in Mattermost.
+
+### EV-07 — Additional Lab Screenshot
+
+![Lab Evidence](https://github.com/user-attachments/assets/72f2e4b1-77b0-412c-a673-a26a2a48572c)
+
+**Result:** Additional project screenshot. Add a specific caption after confirming its contents.
 
 
-EV-01 — Prometheus targets
-
-Captured state: disk-lab-nodes 2/2 UP, nomad 1/1 UP, prometheus 1/1 UP.
-EV-02 — Alert-rule health
-
-The three alert rules are loaded and evaluated with OK health. This screenshot does not by itself prove past firing.
-EV-03 — GitHub Actions workflow history
-
-Overview includes successful CI guard and Docker build runs; this is evidence of run history, not proof that every cleanup guard fired.
-EV-04 — GitHub Actions real CI guard job
-
-The guard-test workflow completed successfully. The accompanying VM1 terminal test separately showed Active GitHub Actions worker found. Cleanup skipped. and production configuration unchanged.
-EV-05 — GitHub Actions Docker build
-
-The docker-build job is successful. The visible Node.js 20 deprecation warning is non-blocking for this run.
-EV-06 — Mattermost alert notifications
-
-Captured notifications include VM2 DiskUsageWarning and DiskFullPredicted24Hours firing and resolved messages. This proves delivered alerts, not 24-hour prediction accuracy.
 Monitoring and notification
 Source	Recorded observation
 Host check-live.py	Prometheus/Alertmanager readiness passed; 4 targets UP; 3 rules inactive and healthy after tests
