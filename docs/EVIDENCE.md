@@ -63,36 +63,34 @@ The following screenshots were captured from the project's Prometheus, GitHub Ac
 **Result:** Additional project screenshot. Add a specific caption after confirming its contents.
 
 
-Monitoring and notification
-Source	Recorded observation
-Host check-live.py	Prometheus/Alertmanager readiness passed; 4 targets UP; 3 rules inactive and healthy after tests
-Prometheus historical ALERTS	VM2 warning firing from 15:58:00 to 15:58:45 UTC (four samples)
-Host test-rule-file.sh	Prometheus v3.13.5 image promtool test rules returned SUCCESS
-Mattermost screenshot	VM2 warning FIRING, RESOLVED; 24h prediction FIRING, RESOLVED
-Prediction state query	DiskFullPredicted24Hours inactive, health: ok after synthetic fill removed
-Alertmanager counters	Slack-compatible total 24 attempts; client-error cumulative 6. These do not identify present failure; latest screenshot showed delivery
-Recent Alertmanager error-filter check	No matching lines for specified filters after 15:00 UTC on review date; not an exhaustive audit
+## Monitoring and Notification
 
+- **Host Health Check (`check-live.py`):** Prometheus and Alertmanager readiness passed; all 4 targets UP; all 3 alert rules inactive and healthy after testing.
+- **Prometheus Alert History:** VM2 disk warning remained in the `firing` state from 15:58:00 to 15:58:45 UTC, with 4 recorded samples.
+- **Alert Rule Testing (`test-rule-file.sh`):** Prometheus v3.13.5 `promtool test rules` returned `SUCCESS`.
+- **Mattermost Notifications:** VM2 disk warning and 24-hour prediction alerts generated both `FIRING` and `RESOLVED` notifications.
+- **Prediction Recovery:** `DiskFullPredicted24Hours` returned to `inactive` with `health: ok` after the synthetic disk-fill test.
+- **Alertmanager Counters:** 24 Slack-compatible notification attempts and 6 cumulative client errors. Historical errors do not establish a current delivery failure; recent Mattermost messages were delivered successfully.
+- **Recent Error Log Check:** No matching notification errors found after 15:00 UTC using the specified log filters. This was not an exhaustive audit.
 
-VM1: CI runner
-Event	Observed result
-Controlled cleanup with temporary lower threshold	available space 11,101,628 → 11,143,624 KiB, gain 41,996 KiB
-Production 80% threshold	6.11 GiB disposable file; service entered cleanup at 80%, exit 0, reclaimed 0 KiB
-Post-test root disk	usage fell to 53% after disposable file deletion
-Automatic hourly execution	16:00:02 UTC, role ci, disk 53%, threshold 80%, skipped, service result success
-Real GitHub Actions protection	Runner.Worker present; temporary test threshold 50%; cleanup skipped; config unchanged
-Corresponding GitHub workflow	successful run 46285627229
+## VM1 — CI Runner
 
+- **Controlled Cleanup:** Available disk space increased from 11,101,628 KiB to 11,143,624 KiB, recovering **41,996 KiB (41.01 MiB)**.
+- **Production Threshold Test:** A 6.11 GiB disposable file raised disk usage to 80%. The cleanup service executed successfully with exit code `0`, reclaiming 0 KiB.
+- **Post-Test Recovery:** Root filesystem usage returned to 53% after removing the disposable test file.
+- **Automatic Hourly Execution:** At 16:00:02 UTC, the cleanup service detected 53% disk usage against the 80% threshold and correctly skipped cleanup. Service result: `success`.
+- **Real CI Workload Protection:** An active `Runner.Worker` was detected. Cleanup was safely skipped using a temporary 50% test threshold; production configuration remained unchanged.
+- **GitHub Actions Verification:** Workflow run `46285627229` completed successfully.
 
-VM2: Nomad client
-Event	Observed result
-Simulated allocation guard	Nonempty allocation directory caused skip
-Running container guard	Alpine container caused skip
-Real Nomad allocation guard	Allocation and sleep-... container detected; cleanup skipped; job survived
-Production 80% threshold	2.43 GiB disposable file; cleanup service exit 0; reclaimed 0 KiB
-Post-test root disk	returned to 61% after disposable file deletion
-Automatic hourly execution	16:00:05 UTC, role nomad, 61%, threshold 80%, skipped, service result success
-Real VM2 warning	4 Prometheus firing samples and Mattermost FIRING/RESOLVED
+## VM2 — Nomad Client
+
+- **Simulated Allocation Protection:** Cleanup was skipped when a nonempty Nomad allocation directory was detected.
+- **Running Container Protection:** Cleanup was skipped while an Alpine Docker container was running.
+- **Real Nomad Workload Protection:** A real Nomad allocation and its `sleep-...` container were detected. Cleanup was skipped, and the running workload survived.
+- **Production Threshold Test:** A 2.43 GiB disposable file raised disk usage to 80%. The cleanup service completed successfully with exit code `0`, reclaiming 0 KiB.
+- **Post-Test Recovery:** Root filesystem usage returned to 61% after removing the disposable test file.
+- **Automatic Hourly Execution:** At 16:00:05 UTC, the cleanup service detected 61% disk usage against the 80% threshold and correctly skipped cleanup. Service result: `success`.
+- **Real Disk Warning:** Prometheus recorded 4 firing samples, while Mattermost received both `FIRING` and `RESOLVED` notifications.
 
 
 Calculation
