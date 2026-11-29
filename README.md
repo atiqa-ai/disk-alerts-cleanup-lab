@@ -56,7 +56,7 @@ sudo bash scripts/setup.sh nomad
 bash scripts/host/verify-phase2.sh
 ```
 
-Mattermost receiver setup is a separate, explicit operation requiring a private incoming webhook. Never commit the webhook or copy a secret file into this repository. Existing host configuration should be retained unless a change is necessary. See [Setup](docs/SETUP.md).
+Mattermost receiver setup is a separate, explicit operation requiring a private incoming webhook. Never commit the webhook or copy a secret file into this repository. Existing host configuration should be retained unless a change is necessary. See [Setup](docs/SETUP.md) and [Security](docs/SECURITY.md).
 
 ## Validation evidence — 29 Nov 2026
 
@@ -69,7 +69,7 @@ Mattermost receiver setup is a separate, explicit operation requiring a private 
 - A real running Nomad allocation on VM2 and a real GitHub Actions `Runner.Worker` on VM1 caused cleanup to skip; corresponding GitHub Actions run completed successfully.
 - Prometheus rule test suite reported `SUCCESS`; local offline safety tests are included.
 
-These are observations from operator-shared terminal outputs/screenshots, **not direct remote verification by this package**. See [Test matrix](docs/TESTING.md).
+These are observations from operator-shared terminal outputs/screenshots, **not direct remote verification by this package**. See [Test matrix](docs/TESTING.md) and [Evidence](docs/EVIDENCE.md).
 
 ## Project files
 
@@ -89,6 +89,4 @@ These are observations from operator-shared terminal outputs/screenshots, **not 
 
 This is a **lab-scale safety mechanism**, not a production-safe garbage collector. Cleanup may reclaim **zero** bytes. Active-workload checks are conservative but not atomic with pruning. Forecasting is linear extrapolation, **not** a reliable guarantee of 24-hour advance notice; rapid disk-filling tests caused transient forecast alerts. The self-hosted runner must only execute trusted workflows. The bundled Dockerfile is a **minimal CI build fixture**, not a recovered copy of the original repository Dockerfile.
 
-For deployment, troubleshooting, rollback and GitHub publishing, see [Setup](docs/SETUP.md).
-
-
+For deployment, troubleshooting, rollback and GitHub publishing, see [Setup](docs/SETUP.md), [Runbook](docs/RUNBOOK.md) and [Publishing](docs/PUBLISHING.md).
