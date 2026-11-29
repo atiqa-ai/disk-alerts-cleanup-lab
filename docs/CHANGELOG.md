@@ -9,4 +9,3 @@
 - Replaced phase-specific READMEs with one repository-level README and technical documentation.
 - Added secret-exclusion rules and a GitHub publishing procedure.
 
-**Provenance:** This package is a source consolidation from shared archives and console evidence. It is not an rsync of the machines' currently installed runtime files. See [Evidence](EVIDENCE.md).
