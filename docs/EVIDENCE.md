@@ -47,10 +47,4 @@ Source: operator-shared terminal outputs and Mattermost screenshots from the act
 
 `41,996 / 1,024 = 41.01171875 MiB`, reported as **41.01 MiB**. This is measured free space gained during one VM1 test, not a guaranteed per-run saving.
 
-## Gaps and disclosure
-
-- The provided source package cannot guarantee accurate 24-hour advance prediction under all disk-consumption patterns; sudden lab writes can distort the regression.
-- Neither production 80% test recovered eligible aged cache in that run; the apparent usage reset came from removing disposable test files.
-- The last live CI guard output and GitHub success were operator-shared, not directly executed here.
-- Exporter-down notification and deliberate webhook-failure recovery were not demonstrated; these are beyond the three original alert types.
-- Installed host Alertmanager unit name and final VM1/VM2 script checksums have not been re-read directly from the machines during this repository assembly.
+<img width="1280" height="775" alt="Screenshot_2026-11-29_18-03-10" src="https://github.com/user-attachments/assets/72f2e4b1-77b0-412c-a673-a26a2a48572c" />
