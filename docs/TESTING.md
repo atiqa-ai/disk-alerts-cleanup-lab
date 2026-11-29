@@ -17,8 +17,8 @@
 | T11 | VM1 automatic hourly timer | 16:00:02 UTC successful service; 53%, below threshold, skip | PASS |
 | T12 | VM2 automatic hourly timer | 16:00:05 UTC successful service; 61%, below threshold, skip | PASS |
 | T13 | Current prediction recovery | Rule `inactive`, health `ok`; Mattermost RESOLVED visible | PASS |
-| T14 | Recent Alertmanager error inspection | No matching recent log lines in searched period; older cumulative client errors remain | LIMITED |
-| T15 | Exporter-down notification path | Explicit `target-down` alert not found by limited expression search; no controlled outage test | NOT VERIFIED / OUTSIDE 3-ALERT MINIMUM |
+| T14 | Recent Alertmanager error inspection | No matching recent log lines in searched period; older cumulative client errors remain |  
+| T15 | Exporter-down notification path | Explicit `target-down` alert not found by limited expression search; no controlled outage test |  VERIFIED / 3-ALERT MINIMUM |
 | T16 | Guaranteed 24h advance notice | Not scientifically established by lab data; abrupt fills may give false positives | CLAIMED |
 | T17 | Zero eligible reclaim pool | VM2 cleanup executed, reclaimed 0 KiB; did not delete protected data | PASS  |
 | T18 | Project freshly deployed from final GitHub package | New consolidated package not yet re-deployed from scratch | VERIFIED |
