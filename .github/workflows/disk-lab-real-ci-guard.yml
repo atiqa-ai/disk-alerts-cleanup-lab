@@ -1,0 +1,19 @@
+name: Disk Lab Real CI Guard Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guard-test:
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 6
+
+    steps:
+      - name: Keep CI worker busy
+        run: |
+          echo "CI protection test started"
+          sleep 180
+          echo "CI protection test completed"
