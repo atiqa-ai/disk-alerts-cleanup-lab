@@ -77,7 +77,9 @@ Three representative screenshots from the lab are shown below. For the full evid
 
 ### 1. Prometheus — infrastructure monitoring
 
-![Prometheus Targets showing CI runner, Nomad client, Nomad and Prometheus UP](docs/evidence/01-prometheus-targets.png)
+![Prometheus Targets showing CI runner, Nomad client, Nomad and Prometheus UP](![Uploading promethous .png…](<img width="1821" height="992" alt="promethous " src="https://github.com/user-attachments/assets/dc60316f-503a-495b-bcab-938a1d5cfccf" />
+)
+
 
 *All four monitored targets were UP at the time of capture.*
 
@@ -89,7 +91,8 @@ Three representative screenshots from the lab are shown below. For the full evid
 
 ### 3. GitHub Actions — CI protection workflow
 
-![Successful GitHub Actions real CI guard test workflow](docs/evidence/04-github-actions-ci-guard-success.png)
+![Successful GitHub Actions real CI guard test workflow](<img width="1828" height="865" alt="GitHub Actions — Successful CI Pipeline" src="https://github.com/user-attachments/assets/27e0fedd-525e-447c-8629-a11dfe726d41" />
+)
 
 *The dedicated guard-test workflow succeeded. Separate VM1 terminal evidence confirmed that cleanup skipped while a real `Runner.Worker` was active.*
 
